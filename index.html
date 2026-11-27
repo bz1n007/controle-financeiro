@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controle Financeiro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E💸%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#fff;--fg:#111827;--mut:#6b7280;--card:#f3f4f6;--line:#e5e7eb;--acc:#10b981;--red:#dc2626;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f14;--fg:#e5e7eb;--mut:#9ca3af;--card:#161c24;--line:#222b36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0f14;--fg:#e5e7eb;--mut:#9ca3af;--card:#161c24;--line:#222b36;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;max-width:520px;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,"Segoe UI",Arial,sans-serif;padding:72px 16px 96px}
+h1{font-size:20px;margin:0 0 12px}h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:20px 0 8px}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav b{font-size:17px}
+button,input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+input,select{width:100%;box-sizing:border-box}
+button{cursor:pointer}.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;width:100%}
+.x{border:0;background:none;color:var(--mut);padding:4px 8px;font-size:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:var(--acc)}.bar i.o{background:var(--red)}
+.mut{color:var(--mut);font-size:13px}.neg{color:var(--red)}
+.tb{position:fixed;top:0;left:0;right:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.tb div{max-width:520px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px}
+.acc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;font-size:14px}
+.acc img,.ini{width:30px;height:30px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;background:var(--card);font-size:14px;font-weight:700}
+.ham{display:flex;flex-direction:column;gap:4px;padding:12px;border:0;background:none}
+.ham i{display:block;width:22px;height:2px;background:var(--fg);border-radius:2px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:6;display:none}
+.dr{position:fixed;top:0;bottom:0;right:0;width:78%;max-width:300px;background:var(--bg);z-index:7;padding:calc(16px + env(safe-area-inset-top,0px)) 12px 16px;transform:translateX(105%);transition:transform .2s}
+#dw.open .ov{display:block}#dw.open .dr{transform:none}
+.dr button{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 8px;font-size:16px;border-radius:10px}
+.dr button.on{background:var(--card);color:var(--acc);font-weight:700}
+
+
+.big{font-size:22px;font-weight:700}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:4;width:58px;height:58px;border-radius:50%;background:var(--acc);border:0;color:#fff;font-size:32px;line-height:1;padding:0;box-shadow:0 6px 18px rgba(16,185,129,.4)}
+.bd2{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8}
+.sh{position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:520px;margin:0 auto;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(0,0,0,.2)}
+.dr button .mut{font-weight:400}
+</style></head><body>
+<div id="app"></div>
+<div class="tb" id="bar"><div><button class="acc" id="acc" onclick="accClick()"></button><button class="ham" onclick="menu(1)" aria-label="Menu"><i></i><i></i><i></i></button></div></div>
+<button class="fab" id="fab" onclick="openQ()" aria-label="Adicionar gasto">+</button><div id="qa"></div><div id="dw"><div class="ov" onclick="menu(0)"></div><div class="dr"><div class="mut" id="who" style="padding:0 8px 8px"></div><nav id="tabs"></nav><div id="out" style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px"></div></div></div>
+<script>
+const cats=["Gastos gerais","Investimento","Lazer"];
+const MN=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const keys=Array.from({length:12},(_,i)=>{const d=new Date(2026,11+i,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")});
+const lab=k=>MN[+k.slice(5)-1]+" "+k.slice(0,4), sh=k=>MN[+k.slice(5)-1].slice(0,3)+"/"+k.slice(2,4);
+const R=v=>(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S={cfg:{pg:65,inv:20,laz:15},fx:[{d:"Spotify",v:23.9,c:"Gastos gerais"}],m:{},p:[]},tab="mes",mi=0,ref=null,t;
+function norm(){if(!S.fx)S.fx=[{d:"Spotify",v:(S.cfg&&S.cfg.sp)||23.9,c:cats[0]}]}
+const M=k=>S.m[k]||(S.m[k]={sal:0,oth:0,it:[]});
+let U=null,ACC=null;const UD="@usuario.controlefinanceiro.app";
+function persist(){const j=JSON.stringify(S);try{localStorage.setItem("cf:"+(U||"guest"),j)}catch(e){}if(U&&window.FB)FB.save(U,j)}
+function save(){clearTimeout(t);t=setTimeout(persist,500)}
+function calc(k){const m=S.m[k]||{sal:0,oth:0,it:[]},sp=[0,0,0];let card=0;S.fx.forEach(x=>{const j=cats.indexOf(x.c);sp[j<0?0:j]+=x.v});
+ m.it.forEach(x=>{sp[cats.indexOf(x.c)]+=x.v;if(x.f==="Cartão")card+=x.v});
+ const i=keys.indexOf(k);S.p.forEach(p=>{const s=keys.indexOf(p.s);if(s>=0&&i>=s&&i<s+p.n){sp[cats.indexOf(p.c)]+=p.v;if(p.t==="Cartão")card+=p.v}});
+ return{rend:m.sal+m.oth,sp,card,tot:sp[0]+sp[1]+sp[2]}}
+const pc=()=>[S.cfg.pg,S.cfg.inv,S.cfg.laz];
+const opts=(a,sel)=>a.map(x=>`<option ${x===sel?"selected":""}>${x}</option>`).join("");
+function setM(f,v){M(keys[mi])[f]=+v||0;save();render()}
+function addIt(){const d=q("d").value.trim(),v=parseFloat(q("v").value.replace(",","."));if(!d||!(v>0))return;
+ M(keys[mi]).it.push({d,v,c:q("c").value,f:q("f").value});save();render()}
+function delIt(i){M(keys[mi]).it.splice(i,1);save();render()}
+function addP(){const d=q("pd").value.trim(),v=parseFloat(q("pv").value.replace(",",".")),n=parseInt(q("pn").value);if(!d||!(v>0)||!(n>0))return;
+ S.p.push({d,v,n,s:q("ps").value,t:q("pt").value,c:q("pcat").value});save();render()}
+function delP(i){S.p.splice(i,1);save();render()}
+function addF(){const d=q("fd").value.trim(),v=parseFloat(q("fv").value.replace(",","."));if(!d||!(v>0))return;S.fx.push({d,v,c:q("fc").value});save();render()}
+function setF(i,f,v){S.fx[i][f]=f==="v"?(parseFloat(String(v).replace(",","."))||0):v;save();render()}
+function delF(i){S.fx.splice(i,1);save();render()}
+function setC(f,v){S.cfg[f]=parseFloat(String(v).replace(",","."))||0;save();render()}
+const q=id=>document.getElementById(id);
+function view(){
+ if(tab==="mes"){const k=keys[mi],m=M(k),c=calc(k),p=pc();
+  return `<h1>Meu mês</h1><p class="mut">Veja o que entrou, o que saiu e quanto ainda pode gastar.</p><div class="nav"><button onclick="mi=Math.max(0,mi-1);render()">‹</button><b>${lab(k)}</b><button onclick="mi=Math.min(11,mi+1);render()">›</button></div>
+  <div class="card"><div class="row"><span>Entrada total</span><b>${R(c.rend)}</b></div><div class="row"><span>Saída total <span class="mut">(com investimento)</span></span><b>${R(c.tot)}</b></div><div class="row"><span>Saldo do mês</span><b class="${c.rend-c.tot<0?"neg":""}">${R(c.rend-c.tot)}</b></div><div class="row"><span class="mut">Fatura do cartão</span><span>${R(c.card)}</span></div></div>
+  <h2>Renda</h2><div class="g2"><label class="mut">Salário<input type="number" inputmode="decimal" value="${m.sal||""}" placeholder="0,00" onchange="setM('sal',this.value)"></label>
+  <label class="mut">Outras rendas<input type="number" inputmode="decimal" value="${m.oth||""}" placeholder="0,00" onchange="setM('oth',this.value)"></label></div>
+  <h2>Orçamento</h2><div class="card">${cats.map((n,i)=>{const lim=c.rend*p[i]/100,r=lim-c.sp[i],w=lim>0?Math.min(100,c.sp[i]/lim*100):(c.sp[i]>0?100:0);
+   return `<div style="padding:6px 0"><div class="row" style="padding:0 0 4px"><span>${n} <span class="mut">${p[i]}%</span></span><span>${R(c.sp[i])} <span class="mut">/ ${R(lim)}</span></span></div><div class="bar"><i class="${r<0?"o":""}" style="width:${w}%"></i></div><div class="mut ${r<0?"neg":""}">${r<0?"Estourou ":"Resta "}${R(Math.abs(r))}</div></div>`}).join("")}</div>
+  
+  <h2>Lançamentos</h2><div class="card"><div class="g2"><input id="d" placeholder="Descrição"><input id="v" type="number" inputmode="decimal" placeholder="Valor"></div>
+  <div class="g2"><select id="c">${opts(cats)}</select><select id="f">${opts(["Pix/Débito","Cartão"])}</select></div><button class="pri" onclick="addIt()">Adicionar</button></div>
+  <div class="mut row"><span>Gastos fixos do mês</span><span>${R(S.fx.reduce((s,x)=>s+x.v,0))}</span></div>
+  ${m.it.map((x,i)=>`<div class="row" style="border-top:1px solid var(--line)"><div><div>${esc(x.d)}</div><div class="mut">${x.c} · ${x.f}</div></div><div>${R(x.v)}<button class="x" onclick="delIt(${i})">×</button></div></div>`).join("")}`}
+ if(tab==="perfil"&&U){const n0=(ACC&&ACC.name)||"Conta",i=(S.pf&&S.pf.i)||(ACC&&ACC.img)||"",nk=(S.pf&&S.pf.nick)||"";
+  return `<h1>Perfil</h1><div class="card" style="text-align:center">${i?`<img src="${esc(i)}" alt="" referrerpolicy="no-referrer" style="width:96px;height:96px;border-radius:50%;object-fit:cover">`:`<div class="ini" style="width:96px;height:96px;font-size:36px;margin:0 auto">${esc(((nk||n0)[0]||"?").toUpperCase())}</div>`}<div class="big" style="margin-top:8px">${esc(nk||n0)}</div><div class="mut">${esc(ACC&&ACC.email&&!ACC.email.endsWith(UD)?ACC.email:n0)}</div></div>
+  <h2>Apelido</h2><div class="card"><input value="${esc(nk)}" placeholder="Como você quer ser chamado" maxlength="24" onchange="setNick(this.value)"></div>
+  <h2>Foto de perfil</h2><div class="card"><input type="file" accept="image/*" onchange="pickPh(this)">${S.pf&&S.pf.i?`<button onclick="rmPh()" style="margin-top:8px;width:100%">Remover foto</button>`:""}</div>`}
+ if(tab==="fix"){return `<h1>Gastos fixos</h1><p class="mut">Entram automaticamente em todos os meses. Edite direto nos campos.</p>
+  ${S.fx.map((x,i)=>`<div class="card"><div class="g2"><input value="${esc(x.d)}" onchange="setF(${i},'d',this.value)"><input type="number" inputmode="decimal" value="${x.v}" onchange="setF(${i},'v',this.value)"></div><div class="row" style="padding:0"><select onchange="setF(${i},'c',this.value)" style="width:auto">${opts(cats,x.c)}</select><button class="x" onclick="delF(${i})">×</button></div></div>`).join("")}
+  <div class="row"><span>Total fixo por mês</span><b>${R(S.fx.reduce((s,x)=>s+x.v,0))}</b></div>
+  <h2>Novo gasto fixo</h2><div class="card"><div class="g2"><input id="fd" placeholder="Descrição"><input id="fv" type="number" inputmode="decimal" placeholder="Valor"></div><select id="fc" style="margin-bottom:8px">${opts(cats)}</select><button class="pri" onclick="addF()">Adicionar</button></div>`}
+ if(tab==="par"){return `<h1>Parcelas e dívidas</h1><div class="card"><input id="pd" placeholder="Descrição" style="margin-bottom:8px">
+  <div class="g2"><input id="pv" type="number" inputmode="decimal" placeholder="Valor da parcela"><input id="pn" type="number" inputmode="numeric" placeholder="Nº de parcelas"></div>
+  <div class="g2"><select id="ps">${keys.map(k=>`<option value="${k}" ${k===keys[mi]?"selected":""}>${sh(k)}</option>`).join("")}</select><select id="pt">${opts(["Cartão","Dívida"])}</select></div>
+  <select id="pcat" style="margin-bottom:8px">${opts(cats)}</select><button class="pri" onclick="addP()">Adicionar</button></div>
+  <p class="mut">Cada parcela entra sozinha nos meses certos.</p>
+  ${S.p.map((x,i)=>{const e=keys[keys.indexOf(x.s)+x.n-1];return `<div class="row" style="border-top:1px solid var(--line)"><div><div>${esc(x.d)}</div><div class="mut">${x.n}x · ${x.t} · ${x.c} · ${sh(x.s)} até ${e?sh(e):"depois de nov/27"}</div></div><div>${R(x.v)}<button class="x" onclick="delP(${i})">×</button></div></div>`}).join("")}`}
+ if(tab==="pai"){const a=keys.map(calc),T=a.reduce((s,c)=>s+c.tot,0),Rn=a.reduce((s,c)=>s+c.rend,0),I=a.reduce((s,c)=>s+c.sp[1],0),mx=Math.max(1,...a.map(c=>c.tot));
+  return `<h1>Painel</h1><p class="mut">Resumo de todos os meses.</p><div class="card"><div class="mut">Entrada total</div><div class="big">${R(Rn)}</div><div class="row"><span>Investido</span><b>${R(I)}</b></div><div class="row"><span>% da renda investida</span><b>${Rn?(I/Rn*100).toFixed(1):"0.0"}% <span class="mut">meta ${S.cfg.inv}%</span></b></div><div class="row"><span>Saída total</span><b>${R(T)}</b></div></div>
+  <h2>Mês a mês</h2>${keys.map((k,i)=>{const c=a[i],w=x=>(x/mx*100).toFixed(1);return `<div style="padding:5px 0"><div class="row" style="padding:0 0 3px"><span>${sh(k)}</span><span class="mut">Entrada ${R(c.rend)} · Saída ${R(c.tot)}</span></div><div class="bar"><i style="width:${w(c.sp[0])}%;background:#6366f1"></i><i style="width:${w(c.sp[1])}%"></i><i style="width:${w(c.sp[2])}%;background:#f59e0b"></i></div></div>`}).join("")}
+  <p class="mut"><span style="color:#6366f1">●</span> Gastos gerais &nbsp;<span style="color:#10b981">●</span> Investimento &nbsp;<span style="color:#f59e0b">●</span> Lazer</p>`}
+ const s=S.cfg.pg+S.cfg.inv+S.cfg.laz;
+ return `<h1>Ajustes</h1><p class="mut">Defina como sua renda é dividida.</p><div class="card">${[["pg","Gastos gerais (%)"],["inv","Investimento (%)"],["laz","Lazer (%)"]].map(([f,l])=>`<label class="mut">${l}<input type="number" inputmode="decimal" value="${S.cfg[f]}" onchange="setC('${f}',this.value)"></label>`).join("")}
+  <div class="mut ${s!==100?"neg":""}" style="margin-top:6px">Soma: ${s}% ${s!==100?"(deve somar 100%)":"✓"}</div></div>
+  `}
+let LE="",showL=false,qo=false,wl=false,LM="email";
+function loadU(k){S={cfg:{pg:65,inv:20,laz:15},m:{},p:[]};try{const l=localStorage.getItem("cf:"+k);if(l)S=JSON.parse(l)}catch(e){}norm()}
+async function auth(create){const n=q("ln").value.trim(),p=q("lp").value;
+ if(!n||!p){LE="Preencha todos os campos.";return render()}
+ if(LM==="email"&&!/^\S+@\S+\.\S+$/.test(n)){LE="E-mail inválido.";return render()}
+ if(LM==="user"&&!/^[a-z0-9_.-]{3,20}$/i.test(n)){LE="Usuário: 3 a 20 letras, números, ponto, _ ou -.";return render()}
+ if(create&&p.length<6){LE="A senha precisa ter pelo menos 6 caracteres.";return render()}
+ if(!window.FB){LE="Login indisponível: configure o Firebase (veja o README).";return render()}
+ try{await FB.email(LM==="user"?n.toLowerCase()+UD:n,p,create)}catch(e){LE=FB.msg(e);render()}}
+async function google(){if(!window.FB){LE="Login indisponível: configure o Firebase (veja o README).";return render()}try{await FB.google()}catch(e){LE=FB.msg(e);render()}}
+function logout(){if(window.FB)FB.out();U=null;ACC=null;tab="mes";loadU("guest");render()}
+function onAuth(u,remote){if(u){U=u.uid;ACC={name:u.displayName||(u.email||"").replace(UD,"").split("@")[0],img:u.photoURL||"",email:u.email||""};if(remote){try{S=JSON.parse(remote)}catch(e){}}norm();showL=false;LE="";persist()}else{U=null;ACC=null;loadU("guest")}render()}
+function loginView(){return `<h1>Controle Financeiro</h1><p class="mut">Entre ou crie sua conta. Cada conta tem seus próprios dados.</p><button onclick="google()" style="width:100%;margin-bottom:8px"><b>G</b> &nbsp;Continuar com Google</button><div class="g2"><button class="${LM==="email"?"pri":""}" onclick="LM='email';LE='';render()">E-mail</button><button class="${LM==="user"?"pri":""}" onclick="LM='user';LE='';render()">Usuário</button></div><div class="card"><input id="ln" type="${LM==="email"?"email":"text"}" placeholder="${LM==="email"?"Seu e-mail":"Seu usuário"}" autocomplete="username" style="margin-bottom:8px"><input id="lp" type="password" placeholder="Senha" autocomplete="current-password" style="margin-bottom:8px">${LE?`<div class="neg" style="margin-bottom:8px">${LE}</div>`:""}<div class="g2" style="margin:0"><button class="pri" onclick="auth(0)">Entrar</button><button class="pri" onclick="auth(1)">Criar conta</button></div></div><button onclick="showL=false;render()" style="width:100%">Voltar</button><p class="mut">Seus dados ficam salvos na sua conta e acompanham você em qualquer aparelho. Contas por usuário não têm recuperação de senha.</p>`}
+function accHTML(){if(!U)return `<span class="ini">👤</span><span>Entrar / Criar conta</span>`;let n=(ACC&&ACC.name)||"Conta",i=(ACC&&ACC.img)||"";n=(S.pf&&S.pf.nick)||n;i=(S.pf&&S.pf.i)||i;
+ return (i?`<img src="${esc(i)}" alt="" referrerpolicy="no-referrer">`:`<span class="ini">${esc((n[0]||"?").toUpperCase())}</span>`)+`<span>${esc(n.split(" ")[0])}</span>`}
+function accClick(){if(!U){showL=true;LE=""}else tab="perfil";render()}
+function pickPh(inp){const f=inp.files[0];if(!f||!U)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);S.pf=S.pf||{};S.pf.i=c.toDataURL("image/jpeg",.85);save();render()};im.src=r.result};r.readAsDataURL(f)}
+function openQ(){qo=true;render();setTimeout(()=>{const e=q("qd");if(e)e.focus()},60)}
+function closeQ(){qo=false;render()}
+function qAdd(){const d=q("qd").value.trim(),v=parseFloat(q("qv").value.replace(",","."));if(!d||!(v>0)){q("qe").textContent="Informe a descrição e o valor.";return}M(keys[mi]).it.push({d,v,c:q("qc").value,f:q("qf").value});qo=false;save();render()}
+function qHTML(){if(!qo)return"";return `<div class="bd2" onclick="closeQ()"></div><div class="sh"><b>Novo gasto · ${lab(keys[mi])}</b><div class="g2" style="margin-top:10px"><input id="qd" placeholder="Descrição (ex: mercado)"><input id="qv" type="number" inputmode="decimal" placeholder="Valor"></div><div class="g2"><select id="qc">${opts(cats)}</select><select id="qf">${opts(["Pix/Débito","Cartão"])}</select></div><div id="qe" class="neg" style="margin-bottom:6px"></div><button class="pri" onclick="qAdd()">Adicionar</button></div>`}
+function setNick(v){S.pf=S.pf||{};S.pf.nick=v.trim();save();render()}
+function rmPh(){S.pf=S.pf||{};S.pf.i="";save();render()}
+function endW(){wl=false;try{localStorage.setItem("cf_seen","1")}catch(e){}tab="mes";render();scrollTo(0,0)}
+function welcomeView(){return `<h1>Bem-vindo! 👋</h1><p class="mut">Seu controle financeiro em 4 passos:</p><div class="card"><b>1. Informe sua renda</b><div class="mut">Na aba Mês, digite seu salário. O app divide sozinho entre gastos, investimento e lazer, nos percentuais de Ajustes.</div></div><div class="card"><b>2. Cadastre o que é fixo</b><div class="mut">Em Fixos, adicione as contas que se repetem todo mês, como o Spotify.</div></div><div class="card"><b>3. Anote seus gastos</b><div class="mut">Toque no botão + verde para registrar um gasto em poucos segundos.</div></div><div class="card"><b>4. Acompanhe</b><div class="mut">As barras mostram quanto ainda pode gastar. No Painel você vê todos os meses.</div></div><button class="pri" onclick="endW()">Começar</button>`}
+function menu(o){q("dw").className=o?"open":""}
+function render(){menu(0);q("acc").innerHTML=accHTML();q("qa").innerHTML=qHTML();q("fab").style.display=(!U&&showL)||wl?"none":"";
+ if(!U&&showL){q("app").innerHTML=loginView();return}
+ q("who").textContent=U?((S.pf&&S.pf.nick)||(ACC&&ACC.name)||"Conta"):"Visitante";
+ q("out").innerHTML=U?'<button onclick="logout()">Sair</button>':'<button onclick="showL=true;render()">Entrar / Criar conta</button>';
+ q("app").innerHTML=wl?welcomeView():view();q("tabs").innerHTML=[["mes","📅","Mês","Entradas e saídas do mês"],["fix","📌","Fixos","Contas que se repetem"],["par","💳","Parcelas","Cartão e dívidas"],["pai","📊","Painel","Visão de todos os meses"],["aj","⚙️","Ajustes","Percentuais da renda"]].map(([k,i,l,d])=>`<button class="${tab===k&&!wl?"on":""}" onclick="tab='${k}';wl=false;render();scrollTo(0,0)">${i} ${l}<div class="mut">${d}</div></button>`).join("")+`<button onclick="wl=true;render();scrollTo(0,0)">❓ Como usar<div class="mut">Guia rápido</div></button>`}
+(()=>{loadU("guest");try{wl=!localStorage.getItem("cf_seen")}catch(e){}render()})();
+</script><script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+// Cole aqui a configuração do seu projeto Firebase (veja o README).
+const firebaseConfig={apiKey:"AIzaSyAMKbxdZ0U3T49SXJi8T1db09JIa54Ncgc",authDomain:"controle-financeiro-e6b6b.firebaseapp.com",projectId:"controle-financeiro-e6b6b",appId:"1:818396951397:web:478bdf7cb3146ee238678c"};
+if(!Object.values(firebaseConfig).some(v=>String(v).startsWith("COLE_AQUI"))){
+ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);let tm;
+ const M={"auth/invalid-credential":"Dados incorretos. Confira e tente de novo.","auth/wrong-password":"Dados incorretos. Confira e tente de novo.","auth/user-not-found":"Dados incorretos. Confira e tente de novo.","auth/email-already-in-use":"Esse e-mail/usuário já existe. Toque em Entrar.","auth/weak-password":"Senha muito fraca.","auth/popup-closed-by-user":"Login cancelado.","auth/network-request-failed":"Sem conexão. Tente de novo."};
+ window.FB={google:()=>signInWithPopup(auth,new GoogleAuthProvider()),email:(e,p,c)=>(c?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,e,p),out:()=>signOut(auth),
+  save:(uid,j)=>{clearTimeout(tm);tm=setTimeout(()=>setDoc(doc(db,"users",uid),{json:j}).catch(()=>{}),800)},msg:e=>M[e&&e.code]||"Não foi possível entrar. Tente de novo."};
+ onAuthStateChanged(auth,async u=>{let j=null;if(u){try{const s=await getDoc(doc(db,"users",u.uid));if(s.exists())j=s.data().json}catch(e){}}onAuth(u,j)});
+}
+</script>
+</body></html>
