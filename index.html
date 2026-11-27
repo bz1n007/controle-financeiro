@@ -35,6 +35,7 @@ button{cursor:pointer}.pri{background:var(--acc);border-color:var(--acc);color:#
 .dr button.on{background:var(--card);color:var(--acc);font-weight:700}
 
 
+.ft{margin-top:28px;text-align:center;color:var(--mut);font-size:12px}.ft a{color:var(--mut)}
 .big{font-size:22px;font-weight:700}
 .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:4;width:58px;height:58px;border-radius:50%;background:var(--acc);border:0;color:#fff;font-size:32px;line-height:1;padding:0;box-shadow:0 6px 18px rgba(16,185,129,.4)}
 .bd2{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8}
@@ -42,6 +43,7 @@ button{cursor:pointer}.pri{background:var(--acc);border-color:var(--acc);color:#
 .dr button .mut{font-weight:400}
 </style></head><body>
 <div id="app"></div>
+<footer class="ft">© 2026 Bzin · Todos os direitos reservados · <a href="#" onclick="openPriv();return false">Privacidade</a></footer>
 <div class="tb" id="bar"><div><button class="acc" id="acc" onclick="accClick()"></button><button class="ham" onclick="menu(1)" aria-label="Menu"><i></i><i></i><i></i></button></div></div>
 <button class="fab" id="fab" onclick="openQ()" aria-label="Adicionar gasto">+</button><div id="qa"></div><div id="dw"><div class="ov" onclick="menu(0)"></div><div class="dr"><div class="mut" id="who" style="padding:0 8px 8px"></div><nav id="tabs"></nav><div id="out" style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px"></div></div></div>
 <script>
@@ -55,6 +57,9 @@ let S={cfg:{pg:65,inv:20,laz:15},fx:[{d:"Spotify",v:23.9,c:"Gastos gerais"}],m:{
 function norm(){if(!S.fx)S.fx=[{d:"Spotify",v:(S.cfg&&S.cfg.sp)||23.9,c:cats[0]}]}
 const M=k=>S.m[k]||(S.m[k]={sal:0,oth:0,it:[]});
 let U=null,ACC=null;const UD="@usuario.controlefinanceiro.app";
+// E-mail de contato para pedidos de privacidade (opcional). Ex.: const CONTATO="contato@seudominio.com";
+const CONTATO="";
+function openPriv(){tab="priv";showL=false;wl=false;render();scrollTo(0,0)}
 function persist(){const j=JSON.stringify(S);try{localStorage.setItem("cf:"+(U||"guest"),j)}catch(e){}if(U&&window.FB)FB.save(U,j)}
 function save(){clearTimeout(t);t=setTimeout(persist,500)}
 function calc(k){const m=S.m[k]||{sal:0,oth:0,it:[]},sp=[0,0,0];let card=0;S.fx.forEach(x=>{const j=cats.indexOf(x.c);sp[j<0?0:j]+=x.v});
@@ -92,6 +97,15 @@ function view(){
   return `<h1>Perfil</h1><div class="card" style="text-align:center">${i?`<img src="${esc(i)}" alt="" referrerpolicy="no-referrer" style="width:96px;height:96px;border-radius:50%;object-fit:cover">`:`<div class="ini" style="width:96px;height:96px;font-size:36px;margin:0 auto">${esc(((nk||n0)[0]||"?").toUpperCase())}</div>`}<div class="big" style="margin-top:8px">${esc(nk||n0)}</div><div class="mut">${esc(ACC&&ACC.email&&!ACC.email.endsWith(UD)?ACC.email:n0)}</div></div>
   <h2>Apelido</h2><div class="card"><input value="${esc(nk)}" placeholder="Como você quer ser chamado" maxlength="24" onchange="setNick(this.value)"></div>
   <h2>Foto de perfil</h2><div class="card"><input type="file" accept="image/*" onchange="pickPh(this)">${S.pf&&S.pf.i?`<button onclick="rmPh()" style="margin-top:8px;width:100%">Remover foto</button>`:""}</div>`}
+
+ if(tab==="priv"){return `<h1>Privacidade</h1><p class="mut">Última atualização: novembro de 2026</p>
+  <div class="card"><b>Quem somos</b><div class="mut">Este app é mantido pelo Bzin.</div></div>
+  <div class="card"><b>Dados que guardamos</b><div class="mut">E-mail ou nome de usuário, nome e foto de perfil (do login com Google ou enviada por você), apelido e os dados financeiros que você digita: rendas, gastos, parcelas e ajustes. Como visitante, os dados ficam só no seu navegador.</div></div>
+  <div class="card"><b>Onde ficam</b><div class="mut">Em servidores do Google (Firebase), ligados à sua conta. Pelo site, cada pessoa acessa apenas os próprios dados.</div></div>
+  <div class="card"><b>Como usamos</b><div class="mut">Só para o app funcionar. Não vendemos, não compartilhamos e não usamos seus dados para publicidade. O responsável pelo site tem acesso técnico ao banco, mas não consulta seus dados, a não ser para resolver um problema que você tenha reportado.</div></div>
+  <div class="card"><b>Seus direitos</b><div class="mut">Você pode pedir acesso, correção ou exclusão da sua conta e dos seus dados. ${CONTATO?`Escreva para <b>${esc(CONTATO)}</b>.`:"Fale com o Bzin pelos canais de contato."}</div></div>
+  <div class="card"><b>Aviso</b><div class="mut">O app é uma ferramenta de organização pessoal e não substitui orientação financeira profissional.</div></div>
+  <button class="pri" onclick="tab='mes';render();scrollTo(0,0)">Voltar</button>`}
  if(tab==="fix"){return `<h1>Gastos fixos</h1><p class="mut">Entram automaticamente em todos os meses. Edite direto nos campos.</p>
   ${S.fx.map((x,i)=>`<div class="card"><div class="g2"><input value="${esc(x.d)}" onchange="setF(${i},'d',this.value)"><input type="number" inputmode="decimal" value="${x.v}" onchange="setF(${i},'v',this.value)"></div><div class="row" style="padding:0"><select onchange="setF(${i},'c',this.value)" style="width:auto">${opts(cats,x.c)}</select><button class="x" onclick="delF(${i})">×</button></div></div>`).join("")}
   <div class="row"><span>Total fixo por mês</span><b>${R(S.fx.reduce((s,x)=>s+x.v,0))}</b></div>
@@ -122,7 +136,7 @@ async function auth(create){const n=q("ln").value.trim(),p=q("lp").value;
 async function google(){if(!window.FB){LE="Login indisponível: configure o Firebase (veja o README).";return render()}try{await FB.google()}catch(e){LE=FB.msg(e);render()}}
 function logout(){if(window.FB)FB.out();U=null;ACC=null;tab="mes";loadU("guest");render()}
 function onAuth(u,remote){if(u){U=u.uid;ACC={name:u.displayName||(u.email||"").replace(UD,"").split("@")[0],img:u.photoURL||"",email:u.email||""};if(remote){try{S=JSON.parse(remote)}catch(e){}}norm();showL=false;LE="";persist()}else{U=null;ACC=null;loadU("guest")}render()}
-function loginView(){return `<h1>Controle Financeiro</h1><p class="mut">Entre ou crie sua conta. Cada conta tem seus próprios dados.</p><button onclick="google()" style="width:100%;margin-bottom:8px"><b>G</b> &nbsp;Continuar com Google</button><div class="g2"><button class="${LM==="email"?"pri":""}" onclick="LM='email';LE='';render()">E-mail</button><button class="${LM==="user"?"pri":""}" onclick="LM='user';LE='';render()">Usuário</button></div><div class="card"><input id="ln" type="${LM==="email"?"email":"text"}" placeholder="${LM==="email"?"Seu e-mail":"Seu usuário"}" autocomplete="username" style="margin-bottom:8px"><input id="lp" type="password" placeholder="Senha" autocomplete="current-password" style="margin-bottom:8px">${LE?`<div class="neg" style="margin-bottom:8px">${LE}</div>`:""}<div class="g2" style="margin:0"><button class="pri" onclick="auth(0)">Entrar</button><button class="pri" onclick="auth(1)">Criar conta</button></div></div><button onclick="showL=false;render()" style="width:100%">Voltar</button><p class="mut">Seus dados ficam salvos na sua conta e acompanham você em qualquer aparelho. Contas por usuário não têm recuperação de senha.</p>`}
+function loginView(){return `<h1>Controle Financeiro</h1><p class="mut">Entre ou crie sua conta. Cada conta tem seus próprios dados.</p><button onclick="google()" style="width:100%;margin-bottom:8px"><b>G</b> &nbsp;Continuar com Google</button><div class="g2"><button class="${LM==="email"?"pri":""}" onclick="LM='email';LE='';render()">E-mail</button><button class="${LM==="user"?"pri":""}" onclick="LM='user';LE='';render()">Usuário</button></div><div class="card"><input id="ln" type="${LM==="email"?"email":"text"}" placeholder="${LM==="email"?"Seu e-mail":"Seu usuário"}" autocomplete="username" style="margin-bottom:8px"><input id="lp" type="password" placeholder="Senha" autocomplete="current-password" style="margin-bottom:8px">${LE?`<div class="neg" style="margin-bottom:8px">${LE}</div>`:""}<div class="g2" style="margin:0"><button class="pri" onclick="auth(0)">Entrar</button><button class="pri" onclick="auth(1)">Criar conta</button></div></div><button onclick="showL=false;render()" style="width:100%">Voltar</button><p class="mut">Seus dados ficam salvos na sua conta e acompanham você em qualquer aparelho. Contas por usuário não têm recuperação de senha.</p><p class="mut"><a href="#" onclick="openPriv();return false" style="color:inherit">Política de privacidade</a></p>`}
 function accHTML(){if(!U)return `<span class="ini">👤</span><span>Entrar / Criar conta</span>`;let n=(ACC&&ACC.name)||"Conta",i=(ACC&&ACC.img)||"";n=(S.pf&&S.pf.nick)||n;i=(S.pf&&S.pf.i)||i;
  return (i?`<img src="${esc(i)}" alt="" referrerpolicy="no-referrer">`:`<span class="ini">${esc((n[0]||"?").toUpperCase())}</span>`)+`<span>${esc(n.split(" ")[0])}</span>`}
 function accClick(){if(!U){showL=true;LE=""}else tab="perfil";render()}
